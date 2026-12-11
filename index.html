@@ -51,7 +51,7 @@
     var android = /Android/i.test(ua);
     var gpay = android
       ? "intent://pay?" + q + "#Intent;scheme=upi;package=com.google.android.apps.nbu.paisa.user;end"
-      : "gpay://upi/pay?" + q;
+      : "tez://upi/pay?" + q;  // same scheme Hubble's own site uses for Google Pay on iPhone
     var other = "upi://pay?" + q;
 
     document.getElementById("gpay").href = gpay;
