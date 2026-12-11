@@ -31,8 +31,10 @@
     <div class="amt" id="amt"></div>
     <div class="to" id="payee"></div>
     <a class="btn primary" id="gpay">Pay with Google Pay</a>
-    <a class="btn secondary" id="other">Other UPI app</a>
-    <p class="note">You approve the payment in your UPI app. This page only opens it.</p>
+    <a class="btn secondary" id="gpay2">Google Pay (alternate link)</a>
+    <a class="btn secondary" id="other">Any UPI app</a>
+    <p class="note">You approve the payment in your UPI app. This page only opens it.<br>
+      Nothing happens? Tap ••• / the compass icon and choose <b>Open in Safari</b>, then try again.</p>
   </div>
   <p id="bad" class="err" hidden>This payment link is incomplete.</p>
 </main>
@@ -47,19 +49,15 @@
     document.getElementById("amt").textContent = "₹" + (isFinite(amt) ? amt.toLocaleString("en-IN", { maximumFractionDigits: 2 }) : params.get("am"));
     document.getElementById("payee").textContent = params.get("pn") || params.get("pa");
 
-    var ua = navigator.userAgent || "";
-    var android = /Android/i.test(ua);
+    var android = /Android/i.test(navigator.userAgent || "");
     var gpay = android
       ? "intent://pay?" + q + "#Intent;scheme=upi;package=com.google.android.apps.nbu.paisa.user;end"
-      : "tez://upi/pay?" + q;  // same scheme Hubble's own site uses for Google Pay on iPhone
-    var other = "upi://pay?" + q;
-
+      : "gpay://upi/pay?" + q;
     document.getElementById("gpay").href = gpay;
-    document.getElementById("other").href = other;
+    document.getElementById("gpay2").href = "tez://upi/pay?" + q;
+    document.getElementById("other").href = "upi://pay?" + q;
     document.getElementById("ok").hidden = false;
-
-    // Try opening Google Pay straight away; the button is there if the browser wants a tap first.
-    setTimeout(function () { location.href = gpay; }, 300);
+    // No automatic redirect: iOS in-app browsers often block it and show a blank page. The user taps a button.
   })();
 </script>
 </body>
