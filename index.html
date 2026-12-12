@@ -30,11 +30,11 @@
     <div class="to">Pay</div>
     <div class="amt" id="amt"></div>
     <div class="to" id="payee"></div>
-    <a class="btn primary" id="gpay">Pay with Google Pay</a>
+    <a class="btn primary" id="gpay">Open Google Pay</a>
     <a class="btn secondary" id="gpay2">Google Pay (alternate link)</a>
     <a class="btn secondary" id="other">Any UPI app</a>
     <p class="note">You approve the payment in your UPI app. This page only opens it.<br>
-      Nothing happens? Tap ••• / the compass icon and choose <b>Open in Safari</b>, then try again.</p>
+      Google Pay should open by itself. If not, tap the button above. Still nothing? Tap ••• / the compass icon and choose <b>Open in Safari</b>, then try again.</p>
   </div>
   <p id="bad" class="err" hidden>This payment link is incomplete.</p>
 </main>
@@ -50,14 +50,26 @@
     document.getElementById("payee").textContent = params.get("pn") || params.get("pa");
 
     var android = /Android/i.test(navigator.userAgent || "");
+    // iPhone: tez:// is the scheme Hubble's own checkout uses for Google Pay; gpay:// is the alternate.
     var gpay = android
       ? "intent://pay?" + q + "#Intent;scheme=upi;package=com.google.android.apps.nbu.paisa.user;end"
-      : "gpay://upi/pay?" + q;
+      : "tez://upi/pay?" + q;
     document.getElementById("gpay").href = gpay;
-    document.getElementById("gpay2").href = "tez://upi/pay?" + q;
+    document.getElementById("gpay2").href = "gpay://upi/pay?" + q;
     document.getElementById("other").href = "upi://pay?" + q;
     document.getElementById("ok").hidden = false;
-    // No automatic redirect: iOS in-app browsers often block it and show a blank page. The user taps a button.
+
+    // Open Google Pay straight away (once per payment, so coming back here doesn't reopen it).
+    // The page is already drawn, so if the browser blocks this, the buttons are still there.
+    var key = "opened:" + (params.get("tr") || q);
+    try {
+      if (!sessionStorage.getItem(key)) {
+        sessionStorage.setItem(key, "1");
+        setTimeout(function () { location.href = gpay; }, 200);
+      }
+    } catch (e) {
+      setTimeout(function () { location.href = gpay; }, 200);
+    }
   })();
 </script>
 </body>
